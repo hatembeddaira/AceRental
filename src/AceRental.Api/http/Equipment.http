@@ -10,8 +10,8 @@ Content-Type: application/json
   "name": "RCF ART 315",
   "description": "Enceinte rcf art315",
   "dailyPriceHT": 50,
-  "purchasePrice": 500,
-  "newPurchasePrice": 1000,
+  "purchasePriceTTC": 500,
+  "newpurchasePriceTTC": 1000,
   "totalStock": 2,
   "category": 0
 }
@@ -26,8 +26,8 @@ Content-Type: application/json
   "name": "Montarbo W400a",
   "description": "Enceinte Montarbo W400a",
   "dailyPriceHT": 50,
-  "purchasePrice": 500,
-  "newPurchasePrice": 1000,
+  "purchasePriceTTC": 500,
+  "newpurchasePriceTTC": 1000,
   "totalStock": 2,
   "category": 0
 }
@@ -41,8 +41,8 @@ Content-Type: application/json
   "name": "Yamaha DSR115",
   "description": "Enceinte yamaha dsr115",
   "dailyPriceHT": 75,
-  "purchasePrice": 750,
-  "newPurchasePrice": 1600,
+  "purchasePriceTTC": 750,
+  "newpurchasePriceTTC": 1600,
   "totalStock": 2,
   "category": 0
 }
@@ -56,8 +56,8 @@ Content-Type: application/json
   "name": "Yamaha DSR112",
   "description": "Enceinte yamaha dsr112",
   "dailyPriceHT": 50,
-  "purchasePrice": 500,
-  "newPurchasePrice": 1000,
+  "purchasePriceTTC": 500,
+  "newpurchasePriceTTC": 1000,
   "totalStock": 4,
   "category": 0
 }
@@ -71,8 +71,8 @@ Content-Type: application/json
   "name": "Yamaha MG24",
   "description": "Console analogique yamaha mg24",
   "dailyPriceHT": 50,
-  "purchasePrice": 500,
-  "newPurchasePrice": 1600,
+  "purchasePriceTTC": 500,
+  "newPurchasePriceTTC": 1600,
   "totalStock": 4,
   "category": 0
 }
@@ -86,8 +86,8 @@ Content-Type: application/json
   "name": "Midas M32R",
   "description": "Console numérique midas m32r",
   "dailyPriceHT": 120,
-  "purchasePrice": 1600,
-  "newPurchasePrice": 2500,
+  "purchasePriceTTC": 1600,
+  "newpurchasePriceTTC": 2500,
   "totalStock": 1,
   "category": 0
 }
@@ -101,9 +101,9 @@ Content-Type: application/json
   "name": "Yamaha DSR118",
   "description": "Caisson de basse yamaha dsr118",
   "dailyPriceHT": 75,
-  "purchasePrice": 800,
-  "newPurchasePrice": 1600,
-  "totalStock": 2,
+  "purchasePriceTTC": 800,
+  "newpurchasePriceTTC": 1600,
+  "totalStock": 4,
   "category": 0
 }
 
@@ -116,8 +116,8 @@ Content-Type: application/json
   "name": "Jets scène",
   "description": "jets scène",
   "dailyPriceHT": 15,
-  "purchasePrice": 0,
-  "newPurchasePrice": 0,
+  "purchasePriceTTC": 0,
+  "newpurchasePriceTTC": 0,
   "totalStock": 200,
   "category": 0
 }

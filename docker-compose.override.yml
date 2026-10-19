@@ -3,6 +3,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ConnectionStrings__DefaultConnection=Server=${HOST_IP},1433;Database=AceRental;User Id=ace_user;Password=Admin-12345;MultipleActiveResultSets=True;Encrypt=False;TrustServerCertificate=True;
     ports:
       - "5000:5000"
     volumes:
@@ -26,5 +27,5 @@ services:
     ports:
       - "4200:4200"
     volumes:
-      - ./AceRental.FrontEnd/ClientApp:/app
+      - ../AceRental.FrontEnd/ClientApp:/app
       - /app/node_modules

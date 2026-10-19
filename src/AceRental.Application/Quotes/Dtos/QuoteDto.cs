@@ -7,6 +7,8 @@ namespace AceRental.Application.Quotes.Dtos
         public Guid Id { get; set; }
         public int QuoteNumber { get; set; }
         public DateTime ExpiryDate { get; set; }
+        public DateTime CreatedAt { get; private set; }
+        public string? CreatedBy { get; private set; }
         public string? ArchivedBy { get; set; }
         public DateTime? ArchivedAt { get; set; }
         public bool IsArchived { get; set; }

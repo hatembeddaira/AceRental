@@ -80,6 +80,13 @@ public class GenerateQuoteHandler : IRequestHandler<GenerateQuoteCommand, QuoteD
         _context.Quotes.Add(quote);
         await _context.SaveChangesAsync(cancellationToken);
         // Send Mail or Notification 
-        return _mapper.Map<QuoteDto>(quote);
+
+        // Reload the quote with its relationships
+        var quoteFull = await _context.Quotes
+            .Include(q => q.Reservation)
+            .Include(q => q.QuoteLines)
+            .FirstOrDefaultAsync(q => q.Id == quote.Id, cancellationToken);
+
+        return _mapper.Map<QuoteDto>(quoteFull);
     }
 }

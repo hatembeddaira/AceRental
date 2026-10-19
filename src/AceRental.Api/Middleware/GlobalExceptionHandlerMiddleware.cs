@@ -110,7 +110,15 @@ public class GlobalExceptionHandlerMiddleware
                     instance: context.Request.Path
                 )
             ),
-            
+            Microsoft.Data.SqlClient.SqlException sql => (
+            StatusCodes.Status500InternalServerError,
+                CreateProblem(
+                    title: "Serveur BD indisponible",
+                    detail: sql.Message,
+                    status: StatusCodes.Status500InternalServerError,
+                    instance: context.Request.Path
+                )
+            ),
             _ => (
                 StatusCodes.Status500InternalServerError,
                 CreateProblem(

@@ -246,6 +246,7 @@ public class ApplicationDbContext : DbContext
     {
         var lastNumber = await Clients
             .AsNoTracking()
+            .IgnoreQueryFilters()
             .MaxAsync(c => (int?)c.ClientNumber, cancellationToken)
             .ConfigureAwait(false) ?? 0;
         return await GetNextNumberAsync(lastNumber, cancellationToken);
@@ -254,6 +255,7 @@ public class ApplicationDbContext : DbContext
     {
         var lastNumber = await Invoices
             .AsNoTracking()
+            .IgnoreQueryFilters()
             .MaxAsync(i => (int?)i.InvoiceNumber, cancellationToken)
             .ConfigureAwait(false) ?? 0;
         return await GetNextNumberAsync(lastNumber, cancellationToken);
@@ -262,6 +264,7 @@ public class ApplicationDbContext : DbContext
     {
         var lastNumber = await Quotes
             .AsNoTracking()
+            .IgnoreQueryFilters()
             .MaxAsync(q => (int?)q.QuoteNumber, cancellationToken)
             .ConfigureAwait(false) ?? 0;
         return await GetNextNumberAsync(lastNumber, cancellationToken);

@@ -1,8 +1,9 @@
+using AceRental.Application.Payments.Dtos;
 using AceRental.Application.Quotes.Dtos;
 using AceRental.Application.Reservations.Dtos;
-using Microsoft.OData.ModelBuilder;
 using Asp.Versioning;
 using Asp.Versioning.OData;
+using Microsoft.OData.ModelBuilder;
 
 namespace AceRental.Api.Configuration.OData
 {
@@ -17,8 +18,10 @@ namespace AceRental.Api.Configuration.OData
 
             if (apiVersion == ApiVersions.V1)
             {
-                var dto = builder.EntitySet<QuoteDto>("Quotes");
-                dto.EntityType.HasKey(e => e.Id);
+                var dto = builder.EntitySet<QuoteDto>("Quotes").EntityType;
+                dto.HasKey(e => e.Id);
+                dto.HasMany(q => q.QuoteLines).Name = "QuoteLines";
+                dto.HasRequired(q => q.Reservation);
             }
         }
     }

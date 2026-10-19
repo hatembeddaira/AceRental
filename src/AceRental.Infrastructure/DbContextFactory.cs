@@ -13,8 +13,7 @@ public class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Applicati
             .Build();
 
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            //.UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
-            .UseSqlServer("Server=localhost;Database=AceRental;User Id=sa;Password=AceRental@2026!;MultipleActiveResultSets=True;Encrypt=False;TrustServerCertificate=True;")
+            .UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
             .Options;
 
         return new ApplicationDbContext(options);

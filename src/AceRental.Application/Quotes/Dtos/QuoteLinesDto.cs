@@ -15,6 +15,5 @@ namespace AceRental.Application.Quotes.Dtos
         public decimal DailyPriceHT { get; set; }
         public int Quantity { get; set; }
         public ReservationItemType Type { get; set; }
-        public QuoteDto Quote { get; set; } = null!;
     }
 }

@@ -38,8 +38,4 @@
     <ProjectReference Include="..\AceRental.Infrastructure\AceRental.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Configuration\OData\" />
-  </ItemGroup>
-
 </Project>

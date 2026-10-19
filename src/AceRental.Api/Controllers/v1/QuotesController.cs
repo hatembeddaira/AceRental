@@ -44,6 +44,7 @@ namespace AceRental.Api.Controllers.v1
         }
 
         [HttpPost]
+        [EnableQuery]
         [ProducesResponseType(typeof(QuoteDto), StatusCodes.Status201Created)]  //  201 Created
         [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]    //  validation
         [ProducesResponseType(StatusCodes.Status409Conflict)]               //  règle métier

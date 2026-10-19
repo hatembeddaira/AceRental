@@ -17,7 +17,6 @@ namespace AceRental.Application.Common.Mapping
                 .ForMember(dest => dest.DailyPriceHT, opt => opt.MapFrom(source => source.DailyPriceHT))
                 .ForMember(dest => dest.Quantity, opt => opt.MapFrom(source => source.Quantity))
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(source => source.Type))
-                .ForMember(dest => dest.Quote, opt => opt.MapFrom(source => source.Quote))
                 .ReverseMap();
         }
     }

@@ -1,31 +1,41 @@
 using AceRental.Api.Configuration.OData;
 using AceRental.Api.Configuration.Swagger;
 using AceRental.Api.Extensions;
+using AceRental.Application;
 using AceRental.Domain.Common;
 using AceRental.Infrastructure.Persistence;
 using AceRental.Infrastructure.Persistence.Repositories;
 using AceRental.Infrastructure.Services;
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OData;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OData.ModelBuilder;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.IdentityModel.Protocols;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using System.Reflection.Metadata;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")
+//,sqlOptions =>
+//{
+//    sqlOptions.EnableRetryOnFailure(
+//        maxRetryCount: 1,
+//        maxRetryDelay: TimeSpan.FromSeconds(30),
+//        errorNumbersToAdd: null);
+//}
+));
 
 builder.Services.AddMediatR(cfg =>
 {
-    cfg.RegisterServicesFromAssembly(typeof(AceRental.Application.AssemblyReference).Assembly);
+    cfg.RegisterServicesFromAssembly(typeof(AutoMapperConfiguration).Assembly);
 });
 
 
@@ -100,7 +110,8 @@ builder.Services.AddCors(opt =>
 
 builder.Services.AddProblemDetails();
 // builder.Services.AddOpenApi();
-builder.Services.AddAutoMapper(AceRental.Application.AssemblyReference.Assembly);
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+//builder.Services.AddApplicationAutoMapper();
 builder.Services.AddControllers()
 .AddJsonOptions(options =>
     {
@@ -189,7 +200,23 @@ builder.Services.AddScoped<IReservationEquipmentsRepository, ReservationEquipmen
 
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
 
+    try
+    {
+        var canConnect = db.Database.CanConnect();
+
+        Console.WriteLine(
+            $"Connexion SQL Server : {canConnect}");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex.ToString());
+    }
+}
 app.UseGlobalExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
@@ -214,10 +241,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate(); // Ceci applique les migrations automatiquement au démarrage
-}
+//using (var scope = app.Services.CreateScope())
+//{
+//    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+//    db.Database.Migrate(); // Ceci applique les migrations automatiquement au démarrage
+//}
 
 app.Run();

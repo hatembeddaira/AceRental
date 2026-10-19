@@ -1,16 +1,16 @@
 services:
-  azure-sql-edge:
-    image: mcr.microsoft.com/azure-sql-edge
-    container_name: azure-sql-edge
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=AceRental@2026!
-    ports:
-      - "1433:1433"
-    networks:
-      - gatewayAceRental
+  # azure-sql-edge:
+  #   image: mcr.microsoft.com/azure-sql-edge
+  #   container_name: azure-sql-edge
+  #   environment:
+  #     - ACCEPT_EULA=Y
+  #     - MSSQL_SA_PASSWORD=AceRental@2026!
+  #   ports:
+  #     - "1433:1433"
+  #   networks:
+  #     - gatewayAceRental
   identityserver:
-    # container_name: acerental-identityserver
+    container_name: acerental-identityserver
     image: ${DOCKER_REGISTRY-}identityserver
     build:
       context: ./src
@@ -22,7 +22,7 @@ services:
     networks:
       - gatewayAceRental
   acerental-api:
-    # container_name: acerental-api
+    container_name: acerental-api
     image: ${DOCKER_REGISTRY-}acerentalapi
     build:
       context: ./src
@@ -33,10 +33,10 @@ services:
     networks:
       - gatewayAceRental
   acerental-frontend:
-    # container_name: acerental-frontend
+    container_name: acerental-frontend
     image: ${DOCKER_REGISTRY-}acerentalfrontend
     build:
-      context: ./AceRental.FrontEnd
+      context: ../AceRental.FrontEnd
       dockerfile: Dockerfile
     environment:
       - ASPNETCORE_URLS=http://+:3000
@@ -47,10 +47,10 @@ services:
     networks:
       - gatewayAceRental
   acerental-angular:
-    # container_name: acerental-angular
+    container_name: acerental-angular
     image: ${DOCKER_REGISTRY-}acerentalangular
     build:
-      context: ./AceRental.FrontEnd
+      context: ../AceRental.FrontEnd
       dockerfile: ClientApp/Dockerfile
     ports:
       - "4200:4200"
