@@ -45,12 +45,13 @@ namespace AceRental.Domain.Extensions
 
 
         #region FinancialStatus Transitions
+        // Avant la confirmation (brouillon, devis), le parcours commercial est le même en B2C et en B2B ;
+        // les règles propres à chaque workflow s'appliquent à partir de la confirmation.
         private static bool CanTransitionFromDraft(LogisticStatus next, Reservation reservation)
         {
             return reservation.Workflow switch
             {
-                Workflow.B2C => false,
-                Workflow.B2B => CanTransitionFromDraftB2B(next, reservation),
+                Workflow.B2C or Workflow.B2B => CanTransitionFromDraftCommercial(next, reservation),
                 _ => false
             };
         }
@@ -58,8 +59,7 @@ namespace AceRental.Domain.Extensions
         {
             return reservation.Workflow switch
             {
-                Workflow.B2C => false,
-                Workflow.B2B => CanTransitionFromQuoteB2B(next, reservation),
+                Workflow.B2C or Workflow.B2B => CanTransitionFromQuoteCommercial(next, reservation),
                 _ => false
             };
         }
@@ -164,22 +164,25 @@ namespace AceRental.Domain.Extensions
         }
         private static bool CanTransitionFromCancelledB2C(LogisticStatus next, Reservation reservation)
         {
-            return next == LogisticStatus.Basket && 
+            // Panier pour une réservation web, brouillon pour une réservation saisie par le personnel.
+            return (next == LogisticStatus.Basket || next == LogisticStatus.Draft) &&
                 (reservation.FinancialStatus == FinancialStatus.Unpaid || reservation.FinancialStatus == FinancialStatus.Refunded);
         }        
         #endregion
-        #region B2B
-        private static bool CanTransitionFromDraftB2B(LogisticStatus next, Reservation reservation)
+        #region Commun (avant confirmation)
+        private static bool CanTransitionFromDraftCommercial(LogisticStatus next, Reservation reservation)
         {
             return next switch
             {
                 LogisticStatus.Draft => reservation.FinancialStatus == FinancialStatus.Unpaid,
                 LogisticStatus.Deleted => reservation.FinancialStatus == FinancialStatus.Unpaid,
                 LogisticStatus.Quote => reservation.FinancialStatus == FinancialStatus.Unpaid,
+                LogisticStatus.Confirmed => reservation.FinancialStatus == FinancialStatus.Unpaid,
+                LogisticStatus.Cancelled => reservation.FinancialStatus == FinancialStatus.Unpaid,
                 _ => false
             };
         }
-        private static bool CanTransitionFromQuoteB2B(LogisticStatus next, Reservation reservation)
+        private static bool CanTransitionFromQuoteCommercial(LogisticStatus next, Reservation reservation)
         {
             return next switch
             {
@@ -188,6 +191,8 @@ namespace AceRental.Domain.Extensions
                 _ => false
             };
         }
+        #endregion
+        #region B2B
         private static bool CanTransitionFromConfirmedB2B(LogisticStatus next, Reservation reservation)
         {
             return next switch

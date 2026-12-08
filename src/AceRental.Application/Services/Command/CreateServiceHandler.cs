@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -12,10 +12,10 @@ namespace AceRental.Application.Services.Command;
 
 public class CreateServiceHandler : IRequestHandler<CreateServiceCommand, ServiceDto>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
 
-    public CreateServiceHandler(ApplicationDbContext context, IMapper mapper)
+    public CreateServiceHandler(IApplicationDbContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;
@@ -33,18 +33,18 @@ public class CreateServiceHandler : IRequestHandler<CreateServiceCommand, Servic
             {
                 new ValidationFailure(nameof(request.Name), "Le nom du service est requis.")
             });
-        if (request.PriceHT < 0)
+        if (request.DailyPriceHT < 0)
             throw new ValidationException(new List<ValidationFailure>
             {
-                new ValidationFailure(nameof(request.PriceHT), "Le prix est requis.")
+                new ValidationFailure(nameof(request.DailyPriceHT), "Le prix est requis.")
             });
-        
+
         var service = new Service
         {
             Name = request.Name,
             Reference = request.Reference,
             Type = request.Type,
-            PriceHT = request.PriceHT,
+            DailyPriceHT = request.DailyPriceHT,
             IsDailyPrice = request.IsDailyPrice
         };
 
@@ -53,5 +53,3 @@ public class CreateServiceHandler : IRequestHandler<CreateServiceCommand, Servic
         return _mapper.Map<ServiceDto>(service);
     }
 }
-
-

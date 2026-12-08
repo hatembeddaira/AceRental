@@ -1,4 +1,4 @@
-using AceRental.Application.Equipments.Dtos;
+﻿using AceRental.Application.Equipments.Dtos;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
 using AutoMapper;
@@ -8,10 +8,10 @@ namespace AceRental.Application.Equipments.Command;
 
 public class CreateEquipmentHandler : IRequestHandler<CreateEquipmentCommand, EquipmentDetailsDto>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
 
-    public CreateEquipmentHandler(ApplicationDbContext context, IMapper mapper)
+    public CreateEquipmentHandler(IApplicationDbContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;

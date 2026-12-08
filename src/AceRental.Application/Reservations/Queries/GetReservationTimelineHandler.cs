@@ -1,4 +1,4 @@
-using System.Data.Common;
+﻿using System.Data.Common;
 using System.Text.Json;
 using AceRental.Application.Exceptions;
 using AceRental.Application.Reservations.Dtos;
@@ -11,16 +11,16 @@ namespace AceRental.Application.Reservations.Queries
 {
     public class GetReservationTimelineHandler : IRequestHandler<GetReservationTimelineQuery, List<ReservationTimelineDto>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         
-        public GetReservationTimelineHandler(ApplicationDbContext context)
+        public GetReservationTimelineHandler(IApplicationDbContext context)
         {
             _context = context;
         }
 
         public async Task<List<ReservationTimelineDto>> Handle(GetReservationTimelineQuery request, CancellationToken cancellationToken)
         {
-            var reservation = await _context.Reservations
+            var reservation = await _context.Reservations.IgnoreQueryFilters()
                     .FirstOrDefaultAsync(e => e.Id == request.ReservationId, cancellationToken);
             if (reservation == null) 
                 throw new NotFoundException(nameof(Reservation), request.ReservationId);

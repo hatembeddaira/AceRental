@@ -29,7 +29,10 @@ namespace AceRental.Application.Common.Mapping
                 .ForMember(dest => dest.Payments, opt => opt.MapFrom(source => source.Payments))
                 .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(source => source.CreatedAt))
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(source => source.UpdatedAt))
-                .ReverseMap();
+                .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(source => source.CreatedBy))
+                .ReverseMap()
+                // Le créateur est fixé par le DbContext à l'enregistrement, jamais par le DTO.
+                .ForMember(dest => dest.CreatedBy, opt => opt.Ignore());
         }
     }
 }

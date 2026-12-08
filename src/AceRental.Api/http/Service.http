@@ -1,8 +1,10 @@
-@Api_HostAddress = http://localhost:5000
+@Api_HostAddress = https://localhost:7292
+@token = eyJhbGciOiJSUzI1NiIsImtpZCI6IjE0NEUwM0Y2NzVBNjczMkEwNkJFNzM0MDMwQzQ4MEZDMTI1RkJCRkIiLCJ4NXQiOiJGRTREOW5XbWN5b0d2bk5BTU1TQV9CSmZ1X3MiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUxNDYvIiwiZXhwIjoxNzk2MDQyNjI3LCJpYXQiOjE3OTYwMzkwMjcsInNjb3BlIjoib3BlbmlkIHByb2ZpbGUgZW1haWwgYXBpIHJvbGVzIG9mZmxpbmVfYWNjZXNzIiwianRpIjoiZTkyYmMyMmEtNTQ5MS00ZDYwLWI5MGMtYjdmN2Q0NjczMWRlIiwic3ViIjoiNDZlZDVkNGEtMGFkYi00NjA1LWE1ZWMtNGY3NjNjYjIyZWZmIiwiZW1haWwiOiJoYXRlbWJlZGRhaXJhQGdtYWlsLmNvbSIsIm5hbWUiOiJEYWlyYSBIYXRlbSIsInByZWZlcnJlZF91c2VybmFtZSI6ImhhdGVtYmVkZGFpcmFAZ21haWwuY29tIiwicm9sZSI6WyJ1c2VyOndlYmFwcC1hY2UtcmVudGFsIiwiYWRtaW46d2ViYXBwLWFjZS1yZW50YWwiXSwicGVybWlzc2lvbiI6WyJhY2UuZXF1aXBtZW50LmRlbGV0ZSIsImFjZS5yZXNlcnZhdGlvbi5kZWxldGUiLCJhY2UucmVzZXJ2YXRpb24ud3JpdGUiLCJhY2UuZXF1aXBtZW50LndyaXRlIiwiYWNlLmJhY2tvZmZpY2UuYWNjZXNzIiwiYWNlLnJlc2VydmF0aW9uLnJlYWQiLCJhY2UucGFjay5kZWxldGUiLCJhY2UucGFjay5yZWFkIiwiYWNlLnBhY2sud3JpdGUiLCJhY2UuZXF1aXBtZW50LnJlYWQiXSwib2lfcHJzdCI6IndlYmFwcC1hY2UtcmVudGFsIiwib2lfYXVfaWQiOiI2NzQ0ZGY4ZS1jYjMyLTRhMWMtODI1MS0yNTVmOGUxODZlM2IiLCJjbGllbnRfaWQiOiJ3ZWJhcHAtYWNlLXJlbnRhbCIsIm9pX3Rrbl9pZCI6ImI1OTZjOTMwLTgwNDYtNGJjYS1hOGZkLTBhZmIzNTVkZmE2NCJ9.LCW6qmyHkeNxVGzvyODNmOD6_aBYDGqWmzrZJcofF0m7prJLf5Dd5jz0pKxkqehlnWl4v0e3LmX0C-SJ_B6Qjy5-fdD4MLeshlZUmoYbDUCvLgee6D-eUSQe6Bf9DFYB4IB7rcWe9PrQI98kv1qaHNgYj0UQNLWNRB6RJdPwzDUZCvtxHyJ7M27ROR6uVSX_MFGEz6F_ZZ5o1nst3TpYuMXgacmRB3iqk5cr92N4-8fZ3sqwrRTVbxZr4da-JmjbJrwPMUmVhauIBG3ZPoGKfIgRD91VHrUIrVHDLARuhM6Cv4Ij2P-gso2554bHp5u4zeRg7_J9LI-nMiSEmTxYvjP7JHYlyuxo3HajTZgykPAWketgFqCU8TYLsOvEp0LKtaiVgCQ56DMQxDScVn6S76OQV-E1lcIKBbK9hvrCExXsdgOlE1WEciyDZ8QKGl6ER8T7QbDvmxFm7J036oAmu3wx4Ci497tufkXzdfnByrBkuwqQdJ9a4sZ3QsTjumZXqjEIgTxzOeQwKj-CJ6u5I0bk1UUjMUcWfB2-vGLH5jSrwlGnk4n9hIF0Vg6rYKzhZtyfJ_VmTeNhQyGffQkC_n7s2ytQOMsoKGBmO6xuZqyK46fRvlT7kVg-QJQgdn-jQ2il2G0GnKMWiiZg_hwJPMY0lWSAvv0WwvinflEwGyQ
 
 ### Create Service
 POST {{Api_HostAddress}}/Api/v1/Services/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "reference": "TECHSON",
@@ -15,6 +17,7 @@ Content-Type: application/json
 ### Create Service
 POST {{Api_HostAddress}}/Api/v1/Services/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "reference": "TECH",
@@ -27,6 +30,7 @@ Content-Type: application/json
 ### Create Service
 POST {{Api_HostAddress}}/Api/v1/Services/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "reference": "TRANSPORT",
@@ -38,17 +42,21 @@ Content-Type: application/json
 
 
 ### Get Service
-GET {{Api_HostAddress}}/Api/v1/Services?$filter=Id eq b79d3481-df2c-4287-a340-01d4c7a86edd&
-Content-Type: application/json
+#GET {{Api_HostAddress}}/Api/v1/Services?$filter=Id eq b79d3481-df2c-4287-a340-01d4c7a86edd&
+#Content-Type: application/json
+#Authorization: Bearer {{token}}
 
 ### Get Service
 GET {{Api_HostAddress}}/Api/v1/Services(1cf8e37e-52a2-47e7-9973-910262aae973)?
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 ### Get All Service
 GET {{Api_HostAddress}}/api/v1/Services
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 ### Get Availability
 GET {{Api_HostAddress}}/api/v1/Services/Availability(id=c71beabe-518f-4da0-ac38-442df3319720,startDate=2025-02-02,endDate=2025-02-03)
 Content-Type: application/json
+Authorization: Bearer {{token}}

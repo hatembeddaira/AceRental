@@ -1,9 +1,11 @@
-@Api_HostAddress = http://localhost:5000
+@Api_HostAddress = https://localhost:7292
+@token = eyJhbGciOiJSUzI1NiIsImtpZCI6IjE0NEUwM0Y2NzVBNjczMkEwNkJFNzM0MDMwQzQ4MEZDMTI1RkJCRkIiLCJ4NXQiOiJGRTREOW5XbWN5b0d2bk5BTU1TQV9CSmZ1X3MiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUxNDYvIiwiZXhwIjoxNzk2MDM0MjU3LCJpYXQiOjE3OTYwMzA2NTcsInNjb3BlIjoib3BlbmlkIHByb2ZpbGUgZW1haWwgYXBpIHJvbGVzIG9mZmxpbmVfYWNjZXNzIiwianRpIjoiNjNiYzUzMTAtMGUzZi00YmI1LWJiN2YtNDgxZjMyYmFhNmEwIiwic3ViIjoiNDZlZDVkNGEtMGFkYi00NjA1LWE1ZWMtNGY3NjNjYjIyZWZmIiwiZW1haWwiOiJoYXRlbWJlZGRhaXJhQGdtYWlsLmNvbSIsIm5hbWUiOiJEYWlyYSBIYXRlbSIsInByZWZlcnJlZF91c2VybmFtZSI6ImhhdGVtYmVkZGFpcmFAZ21haWwuY29tIiwicm9sZSI6WyJ1c2VyOndlYmFwcC1hY2UtcmVudGFsIiwiYWRtaW46d2ViYXBwLWFjZS1yZW50YWwiXSwicGVybWlzc2lvbiI6WyJhY2UuZXF1aXBtZW50LmRlbGV0ZSIsImFjZS5yZXNlcnZhdGlvbi5kZWxldGUiLCJhY2UucmVzZXJ2YXRpb24ud3JpdGUiLCJhY2UuZXF1aXBtZW50LndyaXRlIiwiYWNlLmJhY2tvZmZpY2UuYWNjZXNzIiwiYWNlLnJlc2VydmF0aW9uLnJlYWQiLCJhY2UucGFjay5kZWxldGUiLCJhY2UucGFjay5yZWFkIiwiYWNlLnBhY2sud3JpdGUiLCJhY2UuZXF1aXBtZW50LnJlYWQiXSwib2lfcHJzdCI6IndlYmFwcC1hY2UtcmVudGFsIiwib2lfYXVfaWQiOiIwZjExNWY3Yi1hMmFiLTQ0YjktYmExMS00OTQwNDEzNTc2MjMiLCJjbGllbnRfaWQiOiJ3ZWJhcHAtYWNlLXJlbnRhbCIsIm9pX3Rrbl9pZCI6IjdjZTQ2MzMzLTQwMGQtNDc3Ni05ZmRjLTNkNjgwOTkyNDEwYiJ9.Ng4JL6R8LZZK0W3HusCuKM_CXuGKBOmb13KMpcU9nTjzLfiF7nEId6gqEx5d5u1awaJ1_SDqX_ktgOf6r_hdNmggzsgcBKq86kEgV53qOFGKxg7fHGmU6IPqRgSTNIaWp7j11eZC58r-ps587ddFS3tWje-LxRywinDGIjIiNBBegTie_wYt7q04yhKOvKKETVpUUgcSBIzuMHgd4zdGwmx7sXNGsU7TpGuKdniDBSoo89Yat-c5CDz1Uctnyy7i-PaMQPtQxjAkzi-6fxo3GfXFqvtUCeRbAwwxYMPoS70G3BjyrCZiGsI3PomgNDRzr2Fge-1D2j4xz4iRsVKOZzRa2AeDtqLaZMqvd0IADX6Dx58rM0VKYdm7du5YGAkYS4bROIoTgO8JRTmlQT15ZqOIh_2mKse4dH_345fhsn4PiFJrHNFVjdz8Yy0nBC8HhfAZ81QuJ2ZtvlIeVwxEljhFB_nI4-zvnEA4dy131nhXyAqZIjx8IJrBTLtEznCB8E_FKTcL4lhJVwNHmQo9utnHfsj_Qb3KLSzivSJOdTC0zfQYlHaxH0A2ks88hayQ13_Da_0hzkzb72m5w8wG8fPi8nim8ENlCiD7VRQsQ5tda80MpDlaMpUPjS8YC9zrkDi8k3U-JhSPPnqoeL4OBo_UuRVnM_B6QNDwD4SYeIY
 @ReservationId = 18565498-4450-4dff-bda7-4918674c16f5
 
 ### Create Reservation
 POST {{Api_HostAddress}}/Api/v1/Reservations/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "clientId": "60c39f88-d53f-467b-9789-007a1110d7a5",
@@ -29,7 +31,7 @@ Content-Type: application/json
     {
       "serviceId": "29a180bb-854f-4da5-9929-a31c4c77fa55",
       "quantity": 1 ,
-      "PriceHT": 50    
+      "DailyPriceHT": 50    
     }
   ]
 }
@@ -38,6 +40,7 @@ Content-Type: application/json
 ### Update Reservation Date and qte
 PATCH {{Api_HostAddress}}/Api/v1/Reservations({{ReservationId}})
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "workflow": 1,
@@ -60,7 +63,7 @@ Content-Type: application/json
     {
       "serviceId": "411d0441-780c-4d43-97e7-ae7eb6bc1125",
       "quantity": 1 ,
-      "PriceHT": 50    
+      "DailyPriceHT": 50    
     }
   ]
 }
@@ -68,6 +71,7 @@ Content-Type: application/json
 ### Update Reservation qte
 PATCH {{Api_HostAddress}}/Api/v1/Reservations({{ReservationId}})
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "packs": [
@@ -94,6 +98,7 @@ Content-Type: application/json
 ### Cancel Reservation
 PATCH {{Api_HostAddress}}/Api/v1/Reservations({{ReservationId}})/LogisticStatus
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "status": 4
@@ -102,13 +107,16 @@ Content-Type: application/json
 ### Get Reservation
 GET {{Api_HostAddress}}/Api/v1/Reservations({{ReservationId}})?$expand=Client,Packs,Equipments,Services
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 ### Get All Reservation
 GET {{Api_HostAddress}}/Api/v1/Reservations?$expand=Client,Payments,Quotes,Invoices,Services,Packs,Equipments
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 
 ### Get All Reservation for Client
-GET {{Api_HostAddress}}/Api/v1/Reservations?$filter=ClientId eq 60c39f88-d53f-467b-9789-007a1110d7a5&$expand=Client,Payments,Quotes($expand=QuoteLines),Invoices,Services,Packs,Equipments
-Content-Type: application/json
+# GET {{Api_HostAddress}}/Api/v1/Reservations?$filter=ClientId eq 60c39f88-d53f-467b-9789-007a1110d7a5&$expand=Client,Payments,Quotes($expand=QuoteLines),Invoices,Services,Packs,Equipments
+# Content-Type: application/json
+# Authorization: Bearer {{token}}
 

@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -14,11 +14,11 @@ namespace AceRental.Application.Payments.Command;
 
 public class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand, PaymentDto>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
     private readonly IMediator _mediator;
 
-    public CreatePaymentHandler(ApplicationDbContext context, IMapper mapper, IMediator mediator)
+    public CreatePaymentHandler(IApplicationDbContext context, IMapper mapper, IMediator mediator)
     {
         _context = context;
         _mapper = mapper;
@@ -38,8 +38,10 @@ public class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand, Paymen
         FinancialStatus financialStatus;
         if(request.Type == PaymentType.Balance)
         {   
+            // Le TTC stocké n'est pas recalculé à chaque modification du contenu : on repart du HT et de la TVA.
+            var totalTTC = Math.Round(reservation.TotalHT * (1 + reservation.TVA), 2);
             var montantPaiements = _context.Payments.Where(x=> x.ReservationId == request.ReservationId).Sum(p => p.Amount);
-            if(reservation.TotalTTC != montantPaiements + request.Amount)
+            if(totalTTC != Math.Round(montantPaiements + request.Amount, 2))
                 throw new InvalidOperationException("Le type de paiement Balance doit correspondre au solde restant de la réservation.");
             
             financialStatus = FinancialStatus.Paid;   

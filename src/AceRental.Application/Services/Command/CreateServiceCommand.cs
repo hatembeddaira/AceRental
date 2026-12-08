@@ -8,6 +8,6 @@ public record CreateServiceCommand(
     string Name,
     string Reference,
     ServiceType Type,
-    decimal PriceHT,
+    decimal DailyPriceHT,
     bool IsDailyPrice
     ) : IRequest<ServiceDto>;

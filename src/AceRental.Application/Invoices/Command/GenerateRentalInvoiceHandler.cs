@@ -1,4 +1,4 @@
-
+﻿
 using AceRental.Application.Exceptions;
 using AceRental.Domain.Entities;
 using AceRental.Domain.Enum;
@@ -13,11 +13,11 @@ namespace AceRental.Application.Invoices.Command
     public class GenerateRentalInvoiceHandler : IRequestHandler<GenerateRentalInvoiceCommand, Guid>
     {
 
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
 
-        public GenerateRentalInvoiceHandler(ApplicationDbContext context, IMapper mapper, IMediator mediator)
+        public GenerateRentalInvoiceHandler(IApplicationDbContext context, IMapper mapper, IMediator mediator)
         {
             _context = context;
             _mapper = mapper;

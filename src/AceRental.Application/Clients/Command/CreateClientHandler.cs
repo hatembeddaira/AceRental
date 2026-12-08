@@ -1,4 +1,4 @@
-using AceRental.Application.Clients.Dtos;
+﻿using AceRental.Application.Clients.Dtos;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
 using AutoMapper;
@@ -8,10 +8,10 @@ namespace AceRental.Application.Clients.Command;
 
 public class CreateClientHandler : IRequestHandler<CreateClientCommand, ClientDto>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
 
-    public CreateClientHandler(ApplicationDbContext context, IMapper mapper)
+    public CreateClientHandler(IApplicationDbContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;

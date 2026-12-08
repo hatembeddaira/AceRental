@@ -55,6 +55,38 @@ namespace AceRental.Api.Controllers.v1
             return Ok(await _mediator.Send(new GetReservationTimelineQuery(key)));
         }
 
+        // Route hors modèle EDM : l'historique contient des instantanés JSON libres (Details) qu'OData ne sait pas sérialiser.
+        [HttpGet("api/v1/Reservations({key})/History")]
+        [ProducesResponseType(typeof(List<ReservationTimelineDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> History([FromODataUri] Guid key)
+        {
+            return Ok(await _mediator.Send(new GetReservationTimelineQuery(key)));
+        }
+
+        /// <summary>
+        /// Prochains statuts possibles (logistique, paiement, modification) pour des statuts donnés,
+        /// filtrés selon le rôle de l'utilisateur connecté.
+        /// </summary>
+        [HttpGet("api/v1/Reservations/NextStatuses")]
+        [ProducesResponseType(typeof(NextStatusesDto), StatusCodes.Status200OK)]
+        public async Task<IActionResult> NextStatuses(
+            [FromQuery] LogisticStatus logisticStatus,
+            [FromQuery] FinancialStatus financialStatus,
+            [FromQuery] Workflow workflow)
+        {
+            return Ok(await _mediator.Send(new GetNextStatusesQuery(logisticStatus, financialStatus, workflow)));
+        }
+
+        [HttpGet("api/v1/Reservations/Basket")]
+        [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        public async Task<IActionResult> Basket()
+        {
+            var basketId = await _mediator.Send(new GetCurrentBasketQuery());
+            return basketId == null ? NoContent() : Ok(basketId);
+        }
+
         [HttpPost]
         [ProducesResponseType(typeof(ReservationDetailsDto), StatusCodes.Status201Created)]  //  201 Created
         [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]    //  validation
@@ -83,6 +115,16 @@ namespace AceRental.Api.Controllers.v1
         {
             command.ReservationId = key;
             return Ok(await _mediator.Send(command));
+        }
+
+        [HttpDelete]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]               //  pas un panier
+        public async Task<IActionResult> Delete([FromODataUri] Guid key)
+        {
+            await _mediator.Send(new DeleteBasketCommand(key));
+            return NoContent();
         }
 
         [HttpPatch("api/v1/Reservations({key})/FinancialStatus")]

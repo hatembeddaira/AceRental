@@ -1,8 +1,10 @@
-@Api_HostAddress = http://localhost:5000
+@Api_HostAddress = https://localhost:7292
+@token = eyJhbGciOiJSUzI1NiIsImtpZCI6IjE0NEUwM0Y2NzVBNjczMkEwNkJFNzM0MDMwQzQ4MEZDMTI1RkJCRkIiLCJ4NXQiOiJGRTREOW5XbWN5b0d2bk5BTU1TQV9CSmZ1X3MiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUxNDYvIiwiZXhwIjoxNzk2MTQyODA4LCJpYXQiOjE3OTYxMzkyMDgsInNjb3BlIjoib3BlbmlkIHByb2ZpbGUgZW1haWwgYXBpIHJvbGVzIG9mZmxpbmVfYWNjZXNzIiwianRpIjoiZDU3MGU1NDAtZDUwMi00MGZhLTgxYWYtYmVlNzQxMDhiYjNkIiwic3ViIjoiNDc2NzRiM2EtNGRkNi00ZGQ3LWExODUtMjAyZmJkMDBlN2IxIiwiZW1haWwiOiJoYXRlbWJlZGRhaXJhM0BnbWFpbC5jb20iLCJuYW1lIjoiSGF0ZW0gQkVEREFJUkEgMyIsInByZWZlcnJlZF91c2VybmFtZSI6ImhhdGVtYmVkZGFpcmEzQGdtYWlsLmNvbSIsInJvbGUiOiJ1c2VyOndlYmFwcC1hY2UtcmVudGFsIiwicGVybWlzc2lvbiI6WyJhY2UucmVzZXJ2YXRpb24uZGVsZXRlIiwiYWNlLnJlc2VydmF0aW9uLndyaXRlIiwiYWNlLnJlc2VydmF0aW9uLnJlYWQiXSwib2lfcHJzdCI6IndlYmFwcC1hY2UtcmVudGFsIiwib2lfYXVfaWQiOiI0MDY0ODM1ZC0wNDVmLTQyZGYtOGJjNC05ZjE1NWY5NTM4MmIiLCJjbGllbnRfaWQiOiJ3ZWJhcHAtYWNlLXJlbnRhbCIsIm9pX3Rrbl9pZCI6IjY4YzQwY2RmLTdlMjEtNDBjNS05ZjIzLTIzYWZiMzVkZGFkNyJ9.AGt5syeqoP07oslYFMsz2vQZnEopvCakVmBMU28Lvm4FQ6W-CZUUzP8FVj9n82dXQXJruRYU4XE2h4f56YmI3qpRNknqe2C_FrHwQwulQhxid_K9TvnnqRq-Wz7P6tK9XSyviOJJBmk552pdPObZL-siwlHmHEUaOAPcgRNt6yenXijTLua5o3z0-9CIEhCuyUEGOzml0qbAAX5F1FlrtBwA0090DplEtKMNalrxOLanz7NvRVF7UDWnbUfZBPDCrt94imYANWt5vk541f2PhznwcoLv2EGHYlVEtiKakPr9Qz76ihY5-l0s_QGR_56grOlRcrjKcVdyBBcQngjIPiCoRK801LoxVuQlmIePz0CS2T67yKTAhxZjZNBozNk7Av8vapqlEVJJ7d3ZrogDgqLwYFcbCpdvYkxnSBF2KdjuiD4WjbVQ7Vz11p56htxRywlpvr7Vtc4cAsixsBk5lZa6B6JlTKQxJOA6-7y7E7k0XTeW2-Q5RDecl7fGlKlo2j9G9qCEKjtQDjDQR7R7vMwEQZHG0hoYDAez6gKQNQ9F_jDO609KVD_80iVBlJ6PyjKd9otFoayUskFUENsFoWZlTbHV0V8xOXWLZJOZPWKkGpDYOiYUDCjRXL0n0Ck1tCPH6r55Dv7gHMD50u87KzByDW1CVjsXpCQAMYwrXCE
 
 ### Create Client
 POST {{Api_HostAddress}}/Api/v1/Clients/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "firstName": "Hatem",
@@ -15,9 +17,16 @@ Content-Type: application/json
   "city": "saint genviève des bois",
   "postalCode": "91700"
 }
+### Create Me
+POST {{Api_HostAddress}}/Api/v1/Clients/Me
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
 ### Create Client
 POST {{Api_HostAddress}}/Api/v1/Clients/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "firstName": "Tarek",
@@ -33,14 +42,17 @@ Content-Type: application/json
 
 
 ### Get Client
-GET {{Api_HostAddress}}/Api/v1/Clients?$filter=Id eq 3fa85f64-5717-4562-b3fc-2c963f66afa6&$expand=Reservations
-Content-Type: application/json
+# GET {{Api_HostAddress}}/Api/v1/Clients?$filter=Id eq 3fa85f64-5717-4562-b3fc-2c963f66afa6&$expand=Reservations
+# Content-Type: application/json
+# Authorization: Bearer {{token}}
 
 ### Get Client
 GET {{Api_HostAddress}}/Api/v1/Clients(3fa85f64-5717-4562-b3fc-2c963f66afa6)?$expand=Reservations
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 ### Get All Clients
 GET {{Api_HostAddress}}/api/v1/Clients?$expand=Reservations
 Content-Type: application/json
+Authorization: Bearer {{token}}
 

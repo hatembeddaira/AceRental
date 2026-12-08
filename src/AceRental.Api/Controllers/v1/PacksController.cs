@@ -21,7 +21,9 @@ namespace AceRental.Api.Controllers.v1
             _mediator = mediator;
         }
 
+        // Lecture publique : le catalogue des packs est affiché aux visiteurs non connectés (page Sonorisation).
         [HttpGet]
+        [AllowAnonymous]
         [EnableQuery]
         [ProducesResponseType(typeof(IQueryable<PackDetailsDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get()
@@ -30,6 +32,7 @@ namespace AceRental.Api.Controllers.v1
         }
 
         [HttpGet]
+        [AllowAnonymous]
         [EnableQuery]
         [ProducesResponseType(typeof(PackDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -59,6 +62,17 @@ namespace AceRental.Api.Controllers.v1
         public async Task<IActionResult> Post([FromBody] CreatePackCommand command)
         {
             return Created(await _mediator.Send(command));
+        }
+
+        [HttpPatch]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]    //  validation
+        [ProducesResponseType(StatusCodes.Status409Conflict)]               //  règle métier
+        public async Task<IActionResult> Patch([FromODataUri] Guid key, [FromBody] UpdatePackCommand command)
+        {
+            command.Id = key;
+            return Ok(await _mediator.Send(command));
         }
 
     }

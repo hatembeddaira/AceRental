@@ -1,5 +1,6 @@
 using AceRental.Api.Configuration.OData;
 using AceRental.Api.Configuration.Swagger;
+using AceRental.Api.Controllers.v1;
 using AceRental.Api.Extensions;
 using AceRental.Application;
 using AceRental.Domain.Common;
@@ -19,19 +20,13 @@ using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection.Metadata;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")
-//,sqlOptions =>
-//{
-//    sqlOptions.EnableRetryOnFailure(
-//        maxRetryCount: 1,
-//        maxRetryDelay: TimeSpan.FromSeconds(30),
-//        errorNumbersToAdd: null);
-//}
-));
+    DatabaseProvider.Configure(options, builder.Configuration, builder.Environment.IsDevelopment()));
+builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
 builder.Services.AddMediatR(cfg =>
 {
@@ -99,6 +94,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+// Envoi d'e-mails (devis…) : section "Smtp" ; le mot de passe va dans les secrets utilisateur, pas dans appsettings.
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddCors(opt =>
 {
     opt.AddPolicy("alloworigins", builder =>
@@ -118,6 +116,9 @@ builder.Services.AddControllers()
         // Ignore les boucles circulaires au lieu de générer une exception
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
         options.JsonSerializerOptions.WriteIndented = true;
+        // Les enums sont acceptés en texte ("Son", "Transport"), comme l'API OData les renvoie, ou en nombre.
+        // Sans ce convertisseur, une valeur texte rend le corps illisible et la commande arrive à null.
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     })
 .AddOData(opt =>
     {
@@ -163,24 +164,25 @@ builder.Services.AddApiVersioning(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // IMPORTANT : Dans un environnement conteneurisé (Docker), l'API (acerental-api) doit appeler
-        // IdentityServer via son nom de service ('identityserver'), et non 'localhost'.
-        options.Authority = "http://identityserver:5001";
-        options.Audience = "api"; // L'audience de votre API, définie dans IdentityServer
-        options.RequireHttpsMetadata = false; // À définir à true en production
+        // AuthServer (OpenIddict) : client Angular "webapp-ace-rental", scope "api".
+        // Authority = URL jointe par l'API ; Issuer = URL publique émettrice des tokens (peut différer sous Docker).
+        var authority = builder.Configuration["Authentication:Authority"]!.TrimEnd('/');
+        var issuer = (builder.Configuration["Authentication:Issuer"] ?? authority).TrimEnd('/');
+        options.Authority = authority;
+        options.RequireHttpsMetadata = builder.Configuration.GetValue<bool>("Authentication:RequireHttpsMetadata");
 
-        // La configuration manuelle du ConfigurationManager est nécessaire pour désactiver HTTPS en développement DANS Docker.
         options.ConfigurationManager = new ConfigurationManager<OpenIdConnectConfiguration>(
-            options.Authority + "/.well-known/openid-configuration",
+            authority + "/.well-known/openid-configuration",
             new OpenIdConnectConfigurationRetriever(),
-            new HttpDocumentRetriever { RequireHttps = false });
+            new HttpDocumentRetriever { RequireHttps = options.RequireHttpsMetadata });
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            // L'émetteur (issuer) est l'URL publique d'IdentityServer, celle que le client Angular utilise.
-            ValidIssuer = "http://localhost:5001",
-            ValidateAudience = false, // Désactivé pour simplifier le test
-            ValidateLifetime = true
+            ValidIssuers = new[] { issuer, issuer + "/" },
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            NameClaimType = "name",
+            RoleClaimType = "role"
         };
         
         // ASTUCE : Ajoute ces events pour voir L'ERREUR EXACTE dans tes logs Docker
@@ -196,6 +198,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+// Les endpoints newsletter sont publics : on limite le débit par adresse IP pour éviter les abus.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(NewsletterController.RateLimitPolicy, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
+
 builder.Services.AddScoped<IReservationEquipmentsRepository, ReservationEquipmentsRepository>();
 
 
@@ -207,10 +224,14 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
+        if (db.Database.IsSqlite())
+        {
+            db.Database.EnsureCreated();
+        }
         var canConnect = db.Database.CanConnect();
 
         Console.WriteLine(
-            $"Connexion SQL Server : {canConnect}");
+            $"Connexion {db.Database.ProviderName} : {canConnect}");
     }
     catch (Exception ex)
     {
@@ -237,6 +258,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("alloworigins");
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

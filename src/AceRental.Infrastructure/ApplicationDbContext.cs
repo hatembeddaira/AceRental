@@ -7,7 +7,7 @@ using AceRental.Infrastructure.Configurations;
 
 namespace AceRental.Infrastructure.Persistence;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     //private readonly IChangeTrackerService? _changeTrackerService;
 
@@ -38,6 +38,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<InvoiceLines> InvoiceLines => Set<InvoiceLines>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Service> Services => Set<Service>();
+    public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -57,6 +58,7 @@ public class ApplicationDbContext : DbContext
             modelBuilder.ApplyConfiguration(new QuoteLinesConfiguration());
             modelBuilder.ApplyConfiguration(new PaymentConfiguration());
             modelBuilder.ApplyConfiguration(new ServiceConfiguration());
+            modelBuilder.ApplyConfiguration(new NewsletterSubscriberConfiguration());
 
             // La conversion de toutes les propriétés DateTime en UTC est une bonne pratique
             // pour assurer la cohérence des données, peu importe le fuseau horaire du serveur

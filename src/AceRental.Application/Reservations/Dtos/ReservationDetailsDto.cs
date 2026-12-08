@@ -29,5 +29,7 @@ namespace AceRental.Application.Reservations.Dtos
         public ICollection<PaymentDto> Payments { get; set; } = [];
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
+        /// <summary>Identifiant (claim sub) de l'utilisateur qui a créé la réservation.</summary>
+        public string? CreatedBy { get; set; }
     }
 }

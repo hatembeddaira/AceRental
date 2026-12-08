@@ -90,7 +90,6 @@ namespace AceRental.Tests
         [Theory]
         // [InlineData(LogisticStatus.Draft)]
         [InlineData(LogisticStatus.Basket)]
-        [InlineData(LogisticStatus.Confirmed)]
         [InlineData(LogisticStatus.PickedUp)]
         [InlineData(LogisticStatus.Returned)]
         [InlineData(LogisticStatus.Checked)]

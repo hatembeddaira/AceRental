@@ -1,4 +1,4 @@
-using AceRental.Application.Quotes.Dtos;
+﻿using AceRental.Application.Quotes.Dtos;
 using AceRental.Infrastructure.Persistence;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
@@ -9,10 +9,10 @@ namespace AceRental.Application.Quotes.Queries
 {
     public class GetAllQuotesHandle : IRequestHandler<GetAllQuotesQuery, IQueryable<QuoteDto>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IMapper _mapper;
 
-        public GetAllQuotesHandle(ApplicationDbContext context, IMapper mapper)
+        public GetAllQuotesHandle(IApplicationDbContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;

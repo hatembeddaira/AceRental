@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace AceRental.Api.Controllers.v1
 {
     [Authorize]
-    public class ClientsController  : ODataController
+    public class ClientsController : ODataController
     {
         private readonly IMediator _mediator;
 
@@ -50,6 +50,16 @@ namespace AceRental.Api.Controllers.v1
         public async Task<IActionResult> Post([FromBody] CreateClientCommand command)
         {
             return Created(await _mediator.Send(command));
+        }
+
+        [HttpPost("api/v1/Clients/Me")]
+        [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]  //  201 Created
+        [ProducesResponseType(StatusCodes.Status404NotFound)]               //  pas d'e-mail dans le jeton
+        public async Task<IActionResult> Me()
+        {
+            // Route hors modèle EDM : le Created(entité) d'OData ne peut pas générer le lien Location.
+            var clientId = await _mediator.Send(new EnsureCurrentClientCommand());
+            return Created($"/api/v1/Clients({clientId})", clientId);
         }
     }
 }

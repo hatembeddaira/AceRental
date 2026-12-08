@@ -20,7 +20,9 @@ namespace AceRental.Api.Controllers.v1
             _mediator = mediator;
         }
 
+        // Lecture publique : le catalogue est affiché aux visiteurs non connectés (page Sonorisation).
         [HttpGet]
+        [AllowAnonymous]
         [EnableQuery]
         [ProducesResponseType(typeof(IQueryable<EquipmentDetailsDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get()
@@ -29,6 +31,7 @@ namespace AceRental.Api.Controllers.v1
         }
 
         [HttpGet]
+        [AllowAnonymous]
         [EnableQuery]
         [ProducesResponseType(typeof(EquipmentDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -4,11 +4,11 @@ namespace AceRental.Domain.Entities
 {
     public class Client : BaseEntity
     {
-        public required int ClientNumber { get; set; }
+        public int ClientNumber { get; set; }
         public string? RaisonSociale { get; set; }
-        public required string FirstName { get; set; }
-        public required string LastName { get; set; }
-        public required string Email { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? TelNumber { get; set; }
         public string? Address { get; set; }

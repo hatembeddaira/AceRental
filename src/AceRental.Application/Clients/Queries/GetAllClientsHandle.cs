@@ -1,4 +1,4 @@
-using AceRental.Application.Clients.Dtos;
+﻿using AceRental.Application.Clients.Dtos;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
 using AutoMapper;
@@ -10,10 +10,10 @@ namespace AceRental.Application.Clients.Queries
 {
     public class GetAllClientsHandle : IRequestHandler<GetAllClientsQuery, IQueryable<ClientDto>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IMapper _mapper;
 
-        public GetAllClientsHandle(ApplicationDbContext context, IMapper mapper)
+        public GetAllClientsHandle(IApplicationDbContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;

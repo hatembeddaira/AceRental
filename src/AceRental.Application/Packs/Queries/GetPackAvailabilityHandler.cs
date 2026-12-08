@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Infrastructure.Persistence;
 using AceRental.Domain.Enum;
@@ -7,9 +7,9 @@ namespace AceRental.Application.Packs.Queries;
 
 public class GetPackAvailabilityHandler : IRequestHandler<GetPackAvailabilityQuery, int>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
 
-    public GetPackAvailabilityHandler(ApplicationDbContext context)
+    public GetPackAvailabilityHandler(IApplicationDbContext context)
     {
         _context = context;
     }

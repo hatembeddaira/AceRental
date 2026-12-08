@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -13,11 +13,11 @@ namespace AceRental.Application.Reservations.Command
 {
     public class ChangeFinancialStatusHandler : IRequestHandler<ChangeFinancialStatusCommand, bool>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
 
-        public ChangeFinancialStatusHandler(ApplicationDbContext context, IMapper mapper, IMediator mediator)
+        public ChangeFinancialStatusHandler(IApplicationDbContext context, IMapper mapper, IMediator mediator)
         {
             _context = context;
             _mapper = mapper;
@@ -92,10 +92,7 @@ namespace AceRental.Application.Reservations.Command
                         {
                             await _mediator.Send(new ChangeLogisticStatusCommand(){ ReservationId = reservation.Id, Status = LogisticStatus.Finished }, cancellationToken);
                         }
-                        else
-                        {
-                            throw new BusinessRuleException($"Comportement non géré pour le statut financier {reservation.FinancialStatus}.");
-                        }
+                        // Sinon (ex. réservation B2C confirmée réglée avant la sortie du matériel) : aucune action automatique.
                     }
                     ;
                     break;

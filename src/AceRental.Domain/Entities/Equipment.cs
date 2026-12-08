@@ -5,8 +5,8 @@ namespace AceRental.Domain.Entities;
 
 public class Equipment : BaseEntity
 {
-    public required string Reference { get; set; }
-    public required string Name { get; set; }
+    public string Reference { get; set; }
+    public string Name { get; set; }
     public string? Description { get; set; }
     public decimal DailyPriceHT { get; set; }
     public decimal PurchasePriceTTC { get; set; }

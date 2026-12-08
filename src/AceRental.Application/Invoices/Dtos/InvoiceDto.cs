@@ -13,6 +13,8 @@ namespace AceRental.Application.Invoices.Dtos
         public decimal AmountTTC => AmountHT * (1 + TVA);
         public bool IsPaid { get; set; }
         public InvoiceType Type { get; set; }
+        /// <summary>Date d'émission de la facture.</summary>
+        public DateTime CreatedAt { get; set; }
         public Guid ReservationId { get; set; }
         public ReservationDto Reservation { get; set; } = null!;
         public List<PaymentDto> Payments { get; set; } = [];

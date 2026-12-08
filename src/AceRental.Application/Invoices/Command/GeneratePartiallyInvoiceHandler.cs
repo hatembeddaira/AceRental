@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using AceRental.Infrastructure.Persistence;
 using AutoMapper;
 using AceRental.Domain.Enum;
@@ -13,11 +13,11 @@ namespace AceRental.Application.Invoices.Command
     public class GeneratePartiallyInvoiceHandler : IRequestHandler<GeneratePartiallyInvoiceCommand, Guid>
     {
 
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
 
-        public GeneratePartiallyInvoiceHandler(ApplicationDbContext context, IMapper mapper, IMediator mediator)
+        public GeneratePartiallyInvoiceHandler(IApplicationDbContext context, IMapper mapper, IMediator mediator)
         {
             _context = context;
             _mapper = mapper;

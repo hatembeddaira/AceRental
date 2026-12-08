@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -16,11 +16,11 @@ namespace AceRental.Application.Reservations.Command;
 
 public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand, bool>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
     private readonly IReservationEquipmentsRepository _reservationRepo;
 
-    public UpdateReservationHandler(ApplicationDbContext context, IMapper mapper, IReservationEquipmentsRepository reservationRepo)
+    public UpdateReservationHandler(IApplicationDbContext context, IMapper mapper, IReservationEquipmentsRepository reservationRepo)
     {
         _context = context;
         _mapper = mapper;
@@ -47,14 +47,14 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
         if (reservation == null)
             throw new NotFoundException(nameof(Reservation), request.ReservationId);
 
-        if (reservation!.Workflow == Workflow.B2B && !reservation.LogisticStatus.CanTransitionTo(LogisticStatus.Draft, reservation))
-            throw new BusinessRuleException($"Transition impossible de {reservation?.LogisticStatus} vers {LogisticStatus.Draft} " +
-            $"dans le workflow {reservation!.Workflow} avec un statut financière = {reservation!.FinancialStatus}");
-
-        if (reservation!.Workflow == Workflow.B2C && !reservation.LogisticStatus.CanTransitionTo(LogisticStatus.Basket, reservation))
-            throw new BusinessRuleException($"Transition impossible de {reservation?.LogisticStatus} vers {LogisticStatus.Basket} " +
-            $"dans le workflow {reservation!.Workflow} avec un statut financière = {reservation!.FinancialStatus}");
-
+        // Une réservation reste modifiable tant qu'elle est en brouillon ou au panier (ou annulée et réactivable).
+        var editable = reservation.LogisticStatus == LogisticStatus.Draft
+            || reservation.LogisticStatus == LogisticStatus.Basket
+            || reservation.LogisticStatus.CanTransitionTo(LogisticStatus.Draft, reservation)
+            || reservation.LogisticStatus.CanTransitionTo(LogisticStatus.Basket, reservation);
+        if (!editable)
+            throw new BusinessRuleException($"La réservation n'est plus modifiable : statut {reservation.LogisticStatus} " +
+            $"dans le workflow {reservation.Workflow} avec un statut financière = {reservation.FinancialStatus}");
 
         var isAvailable = await CheckAvailabilityItems(
             request,
@@ -112,7 +112,6 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
                 await UpdateReservationPacksAsync(reservation, request.Packs, cancellationToken);
             }
         }
-
         else
         {
             var remmoveAll = reservation.Packs.Where(x => x.ReservationId == request.ReservationId).ToList();
@@ -189,6 +188,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
         }
         return true;
     }
+
     private async Task<bool> CheckAvailability(Guid reservationId, Guid equipmentId, DateTime start, DateTime end, int requestedQty, CancellationToken cancellationToken)
     {
         // Logique : Somme des quantités louées dans les réservations qui chevauchent ces dates
@@ -196,6 +196,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
         var totalStock = (await _context.Equipments.FindAsync(equipmentId))?.TotalStock ?? 0;
         return (totalStock - rentedQty) >= requestedQty;
     }
+
     private bool HaveReservationEquipmentsChanged(List<ReservationEquipmentsDto> currentItems, List<ReservationEquipmentsCommandeDto> newItems)
     {
         if (currentItems.Count != newItems.Count) return true;
@@ -209,6 +210,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
         }
         return false;
     }
+
     private bool HaveReservationPacksChanged(List<ReservationPacksDto> currentItems, List<ReservationPacksCommandeDto> newItems)
     {
         if (currentItems.Count != newItems.Count) return true;
@@ -224,6 +226,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
 
         return false;
     }
+
     private bool HaveReservationServicesChanged(List<ReservationServicesDto> currentItems, List<ReservationServicesCommandeDto> newItems)
     {
         if (currentItems.Count != newItems.Count) return true;
@@ -237,6 +240,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
         }
         return false;
     }
+
     private async Task UpdateReservationEquipmentsAsync(Reservation reservation, List<ReservationEquipmentsCommandeDto> updatedEquipments, CancellationToken cancellationToken)
     {
         // 1. Supprimer les items qui ne sont plus dans la nouvelle liste
@@ -265,7 +269,6 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
             {
                 existing.Quantity = item.Quantity;
                 existing.UnitPriceAtTimeOfBooking = item.UnitPriceAtTimeOfBooking == null ? unitPrice : (decimal)item.UnitPriceAtTimeOfBooking;
-
             }
             else
             {
@@ -280,6 +283,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
             }
         }
     }
+
     private async Task UpdateReservationPacksAsync(Reservation reservation, List<ReservationPacksCommandeDto> updatedPacks, CancellationToken cancellationToken)
     {
         // 1. Supprimer les items qui ne sont plus dans la nouvelle liste
@@ -322,6 +326,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
             }
         }
     }
+
     private async Task UpdateReservationServicesAsync(Reservation reservation, List<ReservationServicesCommandeDto> updatedServices, CancellationToken cancellationToken)
     {
         // 1. Supprimer les items qui ne sont plus dans la nouvelle liste
@@ -344,7 +349,7 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
             decimal unitPrice = 0;
 
             if (services.TryGetValue(item.ServiceId, out var s))
-                unitPrice = s.PriceHT;
+                unitPrice = s.DailyPriceHT;
 
             if (existing != null)
             {
@@ -364,8 +369,4 @@ public class UpdateReservationHandler : IRequestHandler<UpdateReservationCommand
             }
         }
     }
-
-
 }
-
-

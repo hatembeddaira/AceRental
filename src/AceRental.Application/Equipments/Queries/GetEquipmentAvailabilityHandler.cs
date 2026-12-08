@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Infrastructure.Persistence;
 using AceRental.Domain.Enum;
@@ -9,9 +9,9 @@ namespace AceRental.Application.Equipments.Queries
 {
     public class GetEquipmentAvailabilityHandler : IRequestHandler<GetEquipmentAvailabilityQuery, int>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
 
-        public GetEquipmentAvailabilityHandler(ApplicationDbContext context)
+        public GetEquipmentAvailabilityHandler(IApplicationDbContext context)
         {
             _context = context;
         }

@@ -32,5 +32,11 @@ namespace AceRental.Domain.Common
             DeletedAt = DateTime.UtcNow;
             UpdatedBy = userId;
         }
+
+        public void Restore()
+        {
+            IsDeleted = false;
+            DeletedAt = null;
+        }
     }
 }

@@ -23,7 +23,9 @@ namespace AceRental.Application.Common.Mapping
                 .ForMember(dest => dest.Reservation, opt => opt.MapFrom(source => source.Reservation))
                 .ForMember(dest => dest.Payments, opt => opt.MapFrom(source => source.Payments))
                 .ForMember(dest => dest.InvoiceLines, opt => opt.MapFrom(source => source.InvoiceLines))
-                .ReverseMap();
+                .ReverseMap()
+                // La date de création est fixée par le DbContext, jamais par le DTO.
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore());
         }
     }
 }

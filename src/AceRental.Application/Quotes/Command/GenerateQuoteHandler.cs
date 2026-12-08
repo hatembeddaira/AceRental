@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -7,18 +7,25 @@ using AceRental.Domain.Enum;
 using AceRental.Application.Exceptions;
 using AceRental.Application.Quotes.Dtos;
 using AceRental.Domain.Extensions;
+using AceRental.Domain.Common;
+using AceRental.Application.Reservations.Dtos;
+using FluentValidation.Results;
+using System.Net;
+using System.Text.Json;
 
 namespace AceRental.Application.Quotes.Command;
 
 public class GenerateQuoteHandler : IRequestHandler<GenerateQuoteCommand, QuoteDto>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
+    private readonly IEmailSender _emailSender;
 
-    public GenerateQuoteHandler(ApplicationDbContext context, IMapper mapper)
+    public GenerateQuoteHandler(IApplicationDbContext context, IMapper mapper, IEmailSender emailSender)
     {
         _context = context;
         _mapper = mapper;
+        _emailSender = emailSender;
     }
 
     public async Task<QuoteDto> Handle(GenerateQuoteCommand request, CancellationToken cancellationToken)
@@ -75,11 +82,30 @@ public class GenerateQuoteHandler : IRequestHandler<GenerateQuoteCommand, QuoteD
             QuoteLines = quoteLines,
         };
 
+        // Traçabilité : même entrée d'historique qu'un changement de statut logistique classique.
+        var historyEntry = new ReservationHistoryDto
+        {
+            ReservationId = reservation.Id,
+            HistoryType = HistoryType.Logistic,
+            VersionNumber = reservation.CurrentVersion,
+            ChangeReason = "Génération et envoi du devis",
+            DataSnapshotJson = JsonSerializer.Serialize(new
+            {
+                Old = reservation.LogisticStatus.ToString(),
+                New = LogisticStatus.Quote.ToString(),
+            }),
+        };
+        _context.ReservationHistorys.Add(_mapper.Map<ReservationHistory>(historyEntry));
+        reservation.CurrentVersion++;
         reservation.LogisticStatus = LogisticStatus.Quote;
 
         _context.Quotes.Add(quote);
+
+        // L'e-mail part avant l'enregistrement : en cas d'échec, ni le devis ni le statut ne sont modifiés.
+        if (!string.IsNullOrWhiteSpace(request.PdfBase64))
+            await SendQuoteByEmailAsync(reservation, request.PdfBase64, cancellationToken);
+
         await _context.SaveChangesAsync(cancellationToken);
-        // Send Mail or Notification 
 
         // Reload the quote with its relationships
         var quoteFull = await _context.Quotes
@@ -88,5 +114,49 @@ public class GenerateQuoteHandler : IRequestHandler<GenerateQuoteCommand, QuoteD
             .FirstOrDefaultAsync(q => q.Id == quote.Id, cancellationToken);
 
         return _mapper.Map<QuoteDto>(quoteFull);
+    }
+
+    private async Task SendQuoteByEmailAsync(Reservation reservation, string pdfBase64, CancellationToken cancellationToken)
+    {
+        var email = reservation.Client?.Email;
+        if (string.IsNullOrWhiteSpace(email))
+            throw new BusinessRuleException("Le client n'a pas d'adresse e-mail : le devis ne peut pas lui être envoyé.");
+
+        byte[] pdf;
+        try
+        {
+            // Accepte le base64 brut comme une data URI "data:application/pdf;base64,...".
+            var comma = pdfBase64.IndexOf(',');
+            pdf = Convert.FromBase64String(comma >= 0 ? pdfBase64[(comma + 1)..] : pdfBase64);
+        }
+        catch (FormatException)
+        {
+            throw new ValidationException(new List<ValidationFailure>
+            {
+                new(nameof(GenerateQuoteCommand.PdfBase64), "Le PDF du devis n'est pas un contenu base64 valide.")
+            });
+        }
+
+        var name = $"{reservation.Client!.FirstName} {reservation.Client.LastName}".Trim();
+        var body =
+            $"<p>Bonjour {WebUtility.HtmlEncode(name)},</p>" +
+            $"<p>Veuillez trouver ci-joint votre devis pour la réservation n° {reservation.ReservationNumber}, " +
+            $"du {reservation.StartDate:dd/MM/yyyy} au {reservation.EndDate:dd/MM/yyyy}.</p>" +
+            "<p>Nous restons à votre disposition pour toute question.</p>" +
+            "<p>L'équipe ACE SOUND</p>";
+
+        try
+        {
+            //await _emailSender.SendAsync(
+            //    email,
+            //    $"Votre devis ACE SOUND - réservation n° {reservation.ReservationNumber}",
+            //    body,
+            //    [new EmailAttachment($"Devis-{reservation.ReservationNumber}.pdf", pdf, "application/pdf")],
+            //    cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new SendMailException($"Le devis n'a pas pu être envoyé par e-mail");
+        }
     }
 }

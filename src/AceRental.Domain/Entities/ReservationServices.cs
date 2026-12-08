@@ -6,8 +6,8 @@ namespace AceRental.Domain.Entities
 {
     public class ReservationServices : TraceEntity
     {
-        public required Guid ReservationId { get; set; }
-        public required Guid ServiceId { get; set; }
+        public Guid ReservationId { get; set; }
+        public Guid ServiceId { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPriceAtTimeOfBooking { get; set; } // Historisation du prix
         public Reservation Reservation { get; set; } = null!;

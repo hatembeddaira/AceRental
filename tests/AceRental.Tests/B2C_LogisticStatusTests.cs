@@ -25,8 +25,6 @@ namespace AceRental.Tests
         }
         #region Block Transitions From List
         [Theory]
-        [InlineData(LogisticStatus.Draft)]
-        [InlineData(LogisticStatus.Quote)]
         [InlineData(LogisticStatus.Deleted)]
         [InlineData(LogisticStatus.Finished)]
         public void B2C_Should_Always_Block_Invalid_Transitions_From_List(LogisticStatus illegalTarget)
@@ -88,8 +86,46 @@ namespace AceRental.Tests
         }
 
         [Theory]
-        [InlineData(LogisticStatus.Draft)]
         [InlineData(LogisticStatus.Quote)]
+        [InlineData(LogisticStatus.Cancelled)]
+        public void B2C_Should_Block_Basket_To_Quote_Or_Cancelled(LogisticStatus target)
+        {
+            foreach (FinancialStatus fin in Enum.GetValues<FinancialStatus>())
+            {
+                var res = CreateReservation(LogisticStatus.Basket, fin);
+                Assert.False(res.LogisticStatus.CanTransitionTo(target, res));
+            }
+        }
+
+        // Avant la confirmation, un brouillon B2C (saisi par le personnel) suit le parcours commercial.
+        [Theory]
+        [InlineData(LogisticStatus.Draft, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Deleted, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Quote, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Confirmed, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Cancelled, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Quote, FinancialStatus.Paid, false)]
+        [InlineData(LogisticStatus.Basket, FinancialStatus.Unpaid, false)]
+        [InlineData(LogisticStatus.PickedUp, FinancialStatus.Unpaid, false)]
+        public void B2C_Draft_Follows_Commercial_Flow(LogisticStatus target, FinancialStatus financial, bool excepted)
+        {
+            var res = CreateReservation(LogisticStatus.Draft, financial);
+            Assert.Equal(excepted, res.LogisticStatus.CanTransitionTo(target, res));
+        }
+
+        [Theory]
+        [InlineData(LogisticStatus.Confirmed, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Cancelled, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Confirmed, FinancialStatus.Paid, false)]
+        [InlineData(LogisticStatus.Draft, FinancialStatus.Unpaid, false)]
+        public void B2C_Quote_Follows_Commercial_Flow(LogisticStatus target, FinancialStatus financial, bool excepted)
+        {
+            var res = CreateReservation(LogisticStatus.Quote, financial);
+            Assert.Equal(excepted, res.LogisticStatus.CanTransitionTo(target, res));
+        }
+
+        [Theory]
+        [InlineData(LogisticStatus.Draft)]
         [InlineData(LogisticStatus.Basket)]
         [InlineData(LogisticStatus.PickedUp)]
         [InlineData(LogisticStatus.Returned)]
@@ -113,6 +149,38 @@ namespace AceRental.Tests
             }
         }
         #endregion
+        #region Transition From Quote
+        [Theory]
+        [InlineData(LogisticStatus.Confirmed, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Confirmed, FinancialStatus.Paid, false)]
+        [InlineData(LogisticStatus.Cancelled, FinancialStatus.Unpaid, true)]
+        [InlineData(LogisticStatus.Cancelled, FinancialStatus.Paid, false)]
+        public void B2C_Should_Can_Transition_From_Quote(LogisticStatus target, FinancialStatus financial, bool excepted)
+        {
+            var res = CreateReservation(LogisticStatus.Quote, financial);
+            Assert.Equal(excepted, res.LogisticStatus.CanTransitionTo(target, res));
+        }
+
+        [Theory]
+        [InlineData(LogisticStatus.Draft)]
+        [InlineData(LogisticStatus.Deleted)]
+        [InlineData(LogisticStatus.Quote)]
+        [InlineData(LogisticStatus.Basket)]
+        [InlineData(LogisticStatus.PickedUp)]
+        [InlineData(LogisticStatus.Returned)]
+        [InlineData(LogisticStatus.Checked)]
+        [InlineData(LogisticStatus.Damaged)]
+        [InlineData(LogisticStatus.Finished)]
+        public void B2C_Should_Always_Block_Invalid_Transitions_From_Quote(LogisticStatus illegalTarget)
+        {
+            foreach (FinancialStatus fin in Enum.GetValues<FinancialStatus>())
+            {
+                var res = CreateReservation(LogisticStatus.Quote, fin);
+                Assert.False(res.LogisticStatus.CanTransitionTo(illegalTarget, res),
+                    $"Erreur : La transition Quote -> {illegalTarget} devrait être interdite pour le statut financier {fin}");
+            }
+        }
+        #endregion
         #region Transition From Cancelled 
         [Theory]
         [InlineData(FinancialStatus.Unpaid, true)]
@@ -133,7 +201,6 @@ namespace AceRental.Tests
         }
 
         [Theory]
-        [InlineData(LogisticStatus.Draft)]
         [InlineData(LogisticStatus.Deleted)]
         [InlineData(LogisticStatus.Quote)]
         [InlineData(LogisticStatus.Confirmed)]

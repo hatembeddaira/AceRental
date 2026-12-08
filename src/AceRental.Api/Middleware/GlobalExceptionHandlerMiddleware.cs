@@ -14,6 +14,7 @@ namespace AceRental.Api.Middleware;
 ///   ValidationException      → 422 Unprocessable Entity
 ///   BusinessRuleException    → 409 Conflict
 ///   UnauthorizedAccessException → 401 Unauthorized
+///   SendMailException        → 502 Bad Gateway (serveur de messagerie en échec)
 ///   Exception (tout le reste) → 500 Internal Server Error (sans leaker les détails en prod)
 /// </summary>
 public class GlobalExceptionHandlerMiddleware
@@ -97,6 +98,17 @@ public class GlobalExceptionHandlerMiddleware
                     title: "Non autorisé",
                     detail: "Vous n'êtes pas autorisé à effectuer cette action.",
                     status: StatusCodes.Status401Unauthorized,
+                    instance: context.Request.Path
+                )
+            ),
+
+            // Le serveur de messagerie a échoué : rien n'a été enregistré, l'utilisateur peut réessayer.
+            SendMailException sendMail => (
+                StatusCodes.Status502BadGateway,
+                CreateProblem(
+                    title: "Envoi de l'e-mail impossible",
+                    detail: $"{sendMail.Message}. Vérifiez la configuration de la messagerie puis réessayez.",
+                    status: StatusCodes.Status502BadGateway,
                     instance: context.Request.Path
                 )
             ),

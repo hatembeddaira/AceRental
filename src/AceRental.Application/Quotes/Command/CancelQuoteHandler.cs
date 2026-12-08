@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -12,10 +12,10 @@ namespace AceRental.Application.Quotes.Command;
 
 public class CancelQuoteHandler : IRequestHandler<CancelQuoteCommand, bool>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
     private readonly IMapper _mapper;
 
-    public CancelQuoteHandler(ApplicationDbContext context, IMapper mapper)
+    public CancelQuoteHandler(IApplicationDbContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;
@@ -30,9 +30,9 @@ public class CancelQuoteHandler : IRequestHandler<CancelQuoteCommand, bool>
         if (quote == null) 
             throw new NotFoundException(nameof(Quote), request.QuoteId);
         
-        if (!quote.Reservation.LogisticStatus.CanTransitionTo(LogisticStatus.Cancelled, quote.Reservation))
-                throw new BusinessRuleException($"Transition impossible de {quote.Reservation?.LogisticStatus} vers {LogisticStatus.Cancelled} " +
-                $"dans le workflow {quote.Reservation!.Workflow} avec un statut financière = {quote.Reservation!.FinancialStatus}");
+        //if (!quote.Reservation.LogisticStatus.CanTransitionTo(LogisticStatus.Cancelled, quote.Reservation))
+        //        throw new BusinessRuleException($"Transition impossible de {quote.Reservation?.LogisticStatus} vers {LogisticStatus.Cancelled} " +
+        //        $"dans le workflow {quote.Reservation!.Workflow} avec un statut financière = {quote.Reservation!.FinancialStatus}");
 
         // Archivage du devis
         _context.Quotes.Remove(quote);

@@ -1,4 +1,4 @@
-using AceRental.Application.Equipments.Dtos;
+﻿using AceRental.Application.Equipments.Dtos;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
 using AutoMapper;
@@ -10,10 +10,10 @@ namespace AceRental.Application.Equipments.Queries
 {
     public class GetAllEquipmentsHandle : IRequestHandler<GetAllEquipmentsQuery, IQueryable<EquipmentDetailsDto>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IApplicationDbContext _context;
         private readonly IMapper _mapper;
 
-        public GetAllEquipmentsHandle(ApplicationDbContext context, IMapper mapper)
+        public GetAllEquipmentsHandle(IApplicationDbContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;

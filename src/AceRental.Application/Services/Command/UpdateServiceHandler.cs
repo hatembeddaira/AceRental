@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using AceRental.Domain.Entities;
 using AceRental.Infrastructure.Persistence;
@@ -11,19 +11,19 @@ namespace AceRental.Application.Services.Command;
 
 public class UpdateServiceHandler : IRequestHandler<UpdateServiceCommand, bool>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IApplicationDbContext _context;
 
-    public UpdateServiceHandler(ApplicationDbContext context)
+    public UpdateServiceHandler(IApplicationDbContext context)
     {
         _context = context;
     }
 
     public async Task<bool> Handle(UpdateServiceCommand request, CancellationToken cancellationToken)
     {
-        if (request.PriceHT < 0)
+        if (request.DailyPriceHT < 0)
             throw new ValidationException(new List<ValidationFailure>
             {
-                new ValidationFailure(nameof(request.PriceHT), "Le prix est requis.")
+                new ValidationFailure(nameof(request.DailyPriceHT), "Le prix est requis.")
             });
 
         var Service = await _context.Services.FirstOrDefaultAsync(s => s.Id == request.Id, cancellationToken);
@@ -39,8 +39,8 @@ public class UpdateServiceHandler : IRequestHandler<UpdateServiceCommand, bool>
         if (request.Type != null)
             Service.Type = (ServiceType)request.Type;
 
-        if (request.PriceHT != null)
-            Service.PriceHT = (decimal)request.PriceHT;
+        if (request.DailyPriceHT != null)
+            Service.DailyPriceHT = (decimal)request.DailyPriceHT;
 
         if (request.IsDailyPrice != null)
             Service.IsDailyPrice = (bool)request.IsDailyPrice;
@@ -48,5 +48,3 @@ public class UpdateServiceHandler : IRequestHandler<UpdateServiceCommand, bool>
         return await _context.SaveChangesAsync(cancellationToken) > 0;
     }
 }
-
-

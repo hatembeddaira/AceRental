@@ -10,9 +10,9 @@ namespace AceRental.Domain.Entities
     public class ReservationHistory : MinBaseEntity
     {
         public Guid ReservationId { get; set; }
-        public required HistoryType HistoryType {get; set;}
+        public HistoryType HistoryType { get; set; }
         public int VersionNumber { get; set; }
         public string? ChangeReason { get; set; }
-        public required string DataSnapshotJson { get;  set; }
+        public string DataSnapshotJson { get; set; }
     }
 }
